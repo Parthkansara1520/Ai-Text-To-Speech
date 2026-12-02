@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI TTS Studio — Espresso & Muted Brass Edition</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23B9A078'><path d='M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z'/><path d='M19 10v2a7 7 0 0 1-14 0v-2H3v2a9 9 0 0 0 8 8.94V23h2v-2.06A9 9 0 0 0 21 12v-2h-2z'/></svg>" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'espresso-black': '#211914',
+            'mocha-brown': '#49372C',
+            'muted-brass': '#B9A078',
+            'hover-brass': '#CBB28A',
+            'warm-cream': '#F5EEE4',
+            'soft-taupe': '#D4C5B3',
+            'deep-espresso': '#17120F',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          boxShadow: {
+            'brass-glow': '0 0 20px -3px rgba(185, 160, 120, 0.25)',
+            'studio-card': '0 16px 36px -10px rgba(10, 8, 6, 0.65), 0 0 1px 1px rgba(185, 160, 120, 0.12)',
+            'brass-btn': '0 4px 16px rgba(185, 160, 120, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --espresso-black: #211914;
+      --mocha-brown: #49372C;
+      --muted-brass: #B9A078;
+      --hover-brass: #CBB28A;
+      --warm-cream: #F5EEE4;
+      --soft-taupe: #D4C5B3;
+      --deep-espresso: #17120F;
+    }
+
+    body {
+      background-color: #211914;
+      color: #F5EEE4;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .ambient-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(185, 160, 120, 0.08) 0%, rgba(73, 55, 44, 0.12) 50%, transparent 80%);
+    }
+
+    .glass-panel {
+      background: rgba(73, 55, 44, 0.42);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 197, 179, 0.14);
+      box-shadow: 0 16px 36px -10px rgba(10, 8, 6, 0.6);
+    }
+
+    .brass-text-gradient {
+      background: linear-gradient(135deg, #F5EEE4 0%, #B9A078 60%, #9C825B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-brass-primary {
+      background-color: #B9A078;
+      color: #17120F;
+      font-weight: 700;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 16px rgba(185, 160, 120, 0.25);
+    }
+
+    .btn-brass-primary:hover:not(:disabled) {
+      background-color: #CBB28A;
+      color: #17120F;
+      box-shadow: 0 6px 22px rgba(185, 160, 120, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-brass-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-mocha-secondary {
+      background-color: rgba(73, 55, 44, 0.7);
+      color: #F5EEE4;
+      border: 1px solid rgba(185, 160, 120, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-mocha-secondary:hover:not(:disabled) {
+      background-color: rgba(94, 71, 56, 0.9);
+      border-color: #B9A078;
+      color: #F5EEE4;
+    }
+
+    .input-espresso {
+      background-color: #17120F;
+      color: #F5EEE4;
+      border: 1px solid rgba(73, 55, 44, 0.85);
+      transition: all 0.2s ease;
+    }
+
+    .input-espresso:focus {
+      border-color: #B9A078;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(185, 160, 120, 0.2);
+    }
+
+    .input-espresso::placeholder {
+      color: rgba(212, 197, 179, 0.45);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #17120F;
+      height: 6px;
+      border-radius: 9999px;
+      border: 1px solid rgba(73, 55, 44, 0.8);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #B9A078;
+      cursor: pointer;
+      border: 2px solid #17120F;
+      box-shadow: 0 0 8px rgba(185, 160, 120, 0.5);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #CBB28A;
+    }
+
+    @keyframes soundwave {
+      0%, 100% { height: 4px; }
+      50% { height: 28px; }
+    }
+    .wave-bar-playing {
+      animation: soundwave 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-[#B9A078] selection:text-[#17120F]">
+  <!-- Background Ambient Glow -->
+  <div class="fixed inset-0 ambient-glow pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 w-full border-b border-[#49372C]/70 bg-[#211914]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3.5">
+        <div class="relative group">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#B9A078] via-[#49372C] to-[#B9A078] p-[1px] shadow-brass-glow">
+            <div class="w-full h-full bg-[#17120F] rounded-[11px] flex items-center justify-center">
+              <i data-lucide="volume-2" class="w-5 h-5 text-[#B9A078]"></i>
+            </div>
+          </div>
+          <div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#B9A078] rounded-full border-2 border-[#211914]"></div>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-xl font-bold font-display tracking-tight text-[#F5EEE4]">
+              AI TTS <span class="brass-text-gradient">Studio</span>
+            </h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#B9A078]/10 text-[#B9A078] border border-[#B9A078]/25">
+              Pro
+            </span>
+          </div>
+          <p class="text-xs text-[#D4C5B3] font-medium">Neural Voice Synthesis Platform</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button id="engineModalBtn" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-[#49372C]/60 hover:bg-[#49372C]/90 border border-[#B9A078]/25 text-xs font-medium text-[#F5EEE4] transition-all shadow-sm">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span class="hidden sm:inline text-[#D4C5B3]">Engine:</span>
+          <span id="headerEngineName" class="font-semibold text-[#F5EEE4]">Edge Neural TTS</span>
+          <span id="headerEngineDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </button>
+        <div class="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#49372C]/30 border border-[#49372C]/60 text-xs text-[#D4C5B3]">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span>FastAPI Backend Connected</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <!-- Hero Section -->
+    <section class="relative pt-6 pb-6 text-center px-4 max-w-4xl mx-auto">
+      <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#B9A078]/10 border border-[#B9A078]/25 mb-4 shadow-sm">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+        <span class="text-xs font-semibold tracking-wide text-[#F5EEE4]">
+          Studio Edition • Multi-Engine AI Voice Suite
+        </span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display tracking-tight text-[#F5EEE4] mb-3">
+        Transform Text into <span class="brass-text-gradient">Natural Human Speech</span>
+      </h2>
+      <p class="text-sm sm:text-base text-[#D4C5B3] max-w-2xl mx-auto leading-relaxed mb-6">
+        Synthesize studio-quality voiceovers with nuanced inflections, realistic emotion, and high-fidelity streaming. Built for creators, developers, and narration.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs font-medium text-[#D4C5B3]">
+        <div class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#49372C]/40 border border-[#49372C]/70">
+          <i data-lucide="mic" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span>Natural Neural Accents</span>
+        </div>
+        <div class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#49372C]/40 border border-[#49372C]/70">
+          <i data-lucide="sliders" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span>0.5x - 2.0x Pitch & Pace</span>
+        </div>
+        <div class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#49372C]/40 border border-[#49372C]/70">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span>Lossless Audio Export</span>
+        </div>
+        <div class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#49372C]/40 border border-[#49372C]/70">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+          <span>Kokoro-Ready Architecture</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Text Editor & Audio Player -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Text Editor Panel -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:border-[#B9A078]/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#49372C]/70 mb-4">
+            <div class="flex items-center space-x-2 text-[#F5EEE4]">
+              <i data-lucide="type" class="w-4 h-4 text-[#B9A078]"></i>
+              <span class="text-sm font-semibold tracking-wide">Script & Text Editor</span>
+            </div>
+            <div class="flex items-center space-x-1.5 overflow-x-auto py-1 text-xs">
+              <span class="text-[#D4C5B3] hidden sm:inline mr-1 text-[11px]">Presets:</span>
+              <button onclick="setPreset('narration')" class="px-2.5 py-1 rounded-md bg-[#49372C]/60 hover:bg-[#B9A078]/15 hover:text-[#F5EEE4] border border-[#49372C] text-[11px] font-medium text-[#D4C5B3] transition-all">English</button>
+              <button onclick="setPreset('french')" class="px-2.5 py-1 rounded-md bg-[#49372C]/60 hover:bg-[#B9A078]/15 hover:text-[#F5EEE4] border border-[#49372C] text-[11px] font-medium text-[#D4C5B3] transition-all">Français</button>
+              <button onclick="setPreset('gujarati')" class="px-2.5 py-1 rounded-md bg-[#49372C]/60 hover:bg-[#B9A078]/15 hover:text-[#F5EEE4] border border-[#49372C] text-[11px] font-medium text-[#D4C5B3] transition-all">ગુજરાતી</button>
+              <button onclick="setPreset('hindi')" class="px-2.5 py-1 rounded-md bg-[#49372C]/60 hover:bg-[#B9A078]/15 hover:text-[#F5EEE4] border border-[#49372C] text-[11px] font-medium text-[#D4C5B3] transition-all">हिन्दी</button>
+              <button onclick="setPreset('audiobook')" class="px-2.5 py-1 rounded-md bg-[#49372C]/60 hover:bg-[#B9A078]/15 hover:text-[#F5EEE4] border border-[#49372C] text-[11px] font-medium text-[#D4C5B3] transition-all">Story</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <textarea id="scriptInput" rows="6" placeholder="Enter or paste the text you want to synthesize into natural speech here..." class="w-full bg-[#17120F] text-[#F5EEE4] placeholder-[#D4C5B3]/45 rounded-xl p-4 text-sm sm:text-base leading-relaxed border border-[#49372C]/80 focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none transition-all resize-y min-h-[160px]">Welcome to AI TTS Studio. Every voice synthesized here is rendered with natural human cadence, emotional depth, and studio-quality warmth.</textarea>
+            <div class="absolute right-3 bottom-3 flex items-center space-x-2">
+              <button id="clearBtn" onclick="clearText()" class="p-1.5 rounded-lg bg-[#49372C]/70 hover:bg-[#5C4638] text-[#D4C5B3] hover:text-[#F5EEE4] border border-[#49372C] transition-all text-xs" title="Clear Text">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="pasteText()" class="px-2.5 py-1.5 rounded-lg bg-[#49372C]/70 hover:bg-[#5C4638] text-[#D4C5B3] hover:text-[#F5EEE4] border border-[#49372C] transition-all text-xs flex items-center space-x-1 font-medium" title="Paste Clipboard">
+                <i data-lucide="clipboard" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Paste</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between text-xs text-[#D4C5B3] mt-3 pt-2">
+            <div class="flex items-center space-x-4">
+              <span class="flex items-center space-x-1 text-[#F5EEE4]">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+                <span id="estDuration">Est. 8s audio</span>
+              </span>
+              <span class="text-[#49372C]">|</span>
+              <span id="wordCount">22 words</span>
+            </div>
+            <div class="font-mono text-xs">
+              <span id="charCount" class="text-[#B9A078] font-bold">148</span>
+              <span class="text-[#D4C5B3]/60"> / 5,000 chars</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multilingual Translation Controls Panel -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:border-[#B9A078]/30 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#49372C]/70">
+            <div class="flex items-center space-x-2 text-[#F5EEE4]">
+              <i data-lucide="languages" class="w-4 h-4 text-[#B9A078]"></i>
+              <span class="text-sm font-semibold tracking-wide">Multilingual AI Translation</span>
+            </div>
+            <span class="text-[11px] font-medium text-[#B9A078] bg-[#B9A078]/10 px-2.5 py-0.5 rounded-full border border-[#B9A078]/25">
+              Dedicated Step • Non-Automatic
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Source Language Dropdown -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D4C5B3] mb-1.5 flex items-center justify-between">
+                <span>Source Language</span>
+                <span class="text-[10px] text-[#D4C5B3]/65 lowercase font-normal">Original script</span>
+              </label>
+              <div class="relative">
+                <select id="sourceLangSelect" onchange="onSourceLanguageChanged(this.value)" class="w-full bg-[#17120F] text-[#F5EEE4] rounded-xl px-3.5 py-2.5 text-sm border border-[#49372C]/80 focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none appearance-none cursor-pointer pr-10 font-medium">
+                  <!-- Populated via JS -->
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#B9A078]">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Target Language Dropdown -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D4C5B3] mb-1.5 flex items-center justify-between">
+                <span>Target Language</span>
+                <span class="text-[10px] text-[#D4C5B3]/65 lowercase font-normal">Speech output</span>
+              </label>
+              <div class="relative">
+                <select id="targetLangSelect" onchange="onTargetLanguageChanged(this.value)" class="w-full bg-[#17120F] text-[#F5EEE4] rounded-xl px-3.5 py-2.5 text-sm border border-[#49372C]/80 focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none appearance-none cursor-pointer pr-10 font-medium">
+                  <!-- Populated via JS -->
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#B9A078]">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Same Language Warning Notice (if applicable) -->
+          <div id="sameLangWarning" class="hidden bg-[#49372C]/50 border border-[#B9A078]/35 rounded-xl p-3 text-xs text-[#F5EEE4] flex items-center space-x-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-[#B9A078] flex-shrink-0"></i>
+            <span>Source and target languages are identical. Please choose a different target language to translate.</span>
+          </div>
+
+          <!-- Dedicated Translate Button -->
+          <button id="translateBtn" onclick="handleTranslateText()" class="w-full py-3.5 px-5 rounded-xl font-bold font-display text-[#F5EEE4] text-sm tracking-wide flex items-center justify-center space-x-2.5 bg-[#49372C] hover:bg-[#5C4638] border border-[#B9A078]/35 hover:border-[#B9A078] transition-all shadow-md cursor-pointer">
+            <i id="translateBtnIcon" data-lucide="arrow-right-left" class="w-4 h-4 text-[#B9A078]"></i>
+            <span id="translateBtnText">Translate Text</span>
+          </button>
+        </div>
+
+        <!-- Dedicated Editable Translated Text Area Panel -->
+        <div id="translatedPanel" class="glass-panel rounded-2xl p-5 sm:p-6 transition-all duration-300 border-[#B9A078]/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#49372C]/70">
+            <div class="flex items-center space-x-2 text-[#F5EEE4]">
+              <i data-lucide="file-check-2" class="w-4 h-4 text-[#B9A078]"></i>
+              <span class="text-sm font-semibold tracking-wide">Translated Script (Editable)</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span id="targetLangBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#B9A078]/12 text-[#B9A078] border border-[#B9A078]/25">
+                Gujarati Translation
+              </span>
+              <button onclick="copyTranslatedText()" class="px-2.5 py-1 rounded-md bg-[#49372C]/70 hover:bg-[#5C4638] text-[11px] font-medium text-[#D4C5B3] hover:text-[#F5EEE4] border border-[#49372C] transition-all flex items-center space-x-1" title="Copy Translation">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Copy</span>
+              </button>
+              <button onclick="clearTranslatedText()" class="p-1 rounded-md bg-[#49372C]/70 hover:bg-[#5C4638] text-[#D4C5B3] hover:text-[#F5EEE4] border border-[#49372C] transition-all text-xs" title="Clear Translation">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <textarea id="translatedScriptInput" rows="5" placeholder="Translated text will appear here after clicking 'Translate Text'. You can freely review, edit, or customize words before generating speech..." class="w-full bg-[#17120F] text-[#F5EEE4] placeholder-[#D4C5B3]/45 rounded-xl p-4 text-sm sm:text-base leading-relaxed border border-[#B9A078]/40 focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/25 focus:outline-none transition-all resize-y min-h-[140px]"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between text-xs text-[#D4C5B3] pt-1">
+            <div class="flex items-center space-x-2 text-[#D4C5B3]">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+              <span id="transStatusNote">Speech synthesis will generate audio using this exact translated text.</span>
+            </div>
+            <div class="font-mono text-xs">
+              <span id="transCharCount" class="text-[#B9A078] font-bold">0</span>
+              <span class="text-[#D4C5B3]/60"> chars</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Player Container -->
+        <div id="playerContainer">
+          <!-- Empty State (Shown initially) -->
+          <div id="emptyPlayerState" class="glass-panel rounded-2xl p-8 sm:p-12 text-center border-dashed border-[#49372C] transition-all flex flex-col items-center justify-center min-h-[260px]">
+            <div class="w-16 h-16 rounded-2xl bg-[#17120F] border border-[#49372C] flex items-center justify-center mb-4 shadow-inner">
+              <i data-lucide="music" class="w-8 h-8 text-[#B9A078]"></i>
+            </div>
+            <h3 class="text-lg font-bold font-display text-[#F5EEE4] mb-1.5">
+              Studio Audio Master Ready
+            </h3>
+            <p class="text-xs sm:text-sm text-[#D4C5B3] max-w-md mx-auto leading-relaxed">
+              Type or paste your script in the editor above, select a voice, and click <span class="text-[#B9A078] font-semibold">Generate Speech</span>. Your synthesized master track will appear here with instant browser playback and downloads.
+            </p>
+          </div>
+
+          <!-- Active Dedicated Audio Player (Shown after real generation) -->
+          <div id="activePlayer" class="hidden glass-panel rounded-2xl p-6 sm:p-7 border-[#B9A078]/25 shadow-studio-card space-y-6">
+            <audio id="audioElement" preload="auto"></audio>
+            <!-- Header Info -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#49372C]/70">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-[#17120F] border border-[#B9A078]/25 flex items-center justify-center">
+                  <i data-lucide="file-audio" class="w-5 h-5 text-[#B9A078]"></i>
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <span id="playerFilename" class="text-sm font-bold text-[#F5EEE4] font-display">tts_audio.mp3</span>
+                    <span id="playerFormatBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#B9A078]/15 text-[#B9A078] border border-[#B9A078]/25">MP3</span>
+                  </div>
+                  <p id="playerMeta" class="text-xs text-[#D4C5B3]">Voice: Aria • Speed: 1.0x • Size: 48 KB</p>
+                </div>
+              </div>
+              <a id="downloadBtn" href="#" download class="flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#49372C] hover:bg-[#B9A078] border border-[#B9A078]/30 text-xs font-semibold text-[#F5EEE4] hover:text-[#17120F] transition-all shadow-sm">
+                <i data-lucide="download" class="w-4 h-4 text-[#B9A078]"></i>
+                <span>Download Audio</span>
+              </a>
+            </div>
+
+            <!-- Waveform Visualizer simulation -->
+            <div id="waveformVisualizer" class="flex items-center justify-center space-x-1.5 h-12 bg-[#17120F] rounded-xl px-4 border border-[#49372C]">
+              <!-- Dynamically populated bars -->
+            </div>
+
+            <!-- Progress Seeker -->
+            <div class="space-y-1.5">
+              <input type="range" id="progressBar" min="0" max="100" step="0.01" value="0" class="w-full cursor-pointer">
+              <div class="flex justify-between text-xs font-mono text-[#D4C5B3]">
+                <span id="elapsedTime">0:00</span>
+                <span id="totalDuration">0:00</span>
+              </div>
+            </div>
+
+            <!-- Controls & Volume -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+              <div class="flex items-center space-x-3">
+                <button onclick="restartAudio()" class="p-2.5 rounded-xl bg-[#17120F] hover:bg-[#49372C] border border-[#49372C] text-[#D4C5B3] hover:text-[#B9A078] transition-all" title="Restart">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+                <button id="playPauseBtn" onclick="togglePlay()" class="w-14 h-14 rounded-2xl bg-[#B9A078] hover:bg-[#CBB28A] flex items-center justify-center text-[#17120F] shadow-brass-btn hover:scale-105 active:scale-95 transition-all duration-200" title="Play">
+                  <i id="playPauseIcon" data-lucide="play" class="w-6 h-6 fill-current text-[#17120F] translate-x-0.5"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center space-x-3 bg-[#17120F] rounded-xl px-3.5 py-2 border border-[#49372C]">
+                <button onclick="toggleMute()" class="text-[#D4C5B3] hover:text-[#B9A078] transition-colors" title="Mute/Unmute">
+                  <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4 text-[#B9A078]"></i>
+                </button>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" class="w-20 sm:w-28 cursor-pointer">
+                <span id="volumePercent" class="text-[11px] font-mono text-[#D4C5B3] w-8 text-right">100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Voice & Engine Delivery Controls -->
+      <div class="lg:col-span-5 space-y-6 sticky top-24">
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-[#49372C]/70">
+            <div class="flex items-center space-x-2 text-[#F5EEE4]">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#B9A078]"></i>
+              <span class="text-sm font-semibold tracking-wide">Voice & Delivery Controls</span>
+            </div>
+            <span id="voicesCountBadge" class="text-xs text-[#D4C5B3] font-medium">Loading voices...</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Engine Selector -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D4C5B3] mb-1.5">
+                Synthesis Engine
+              </label>
+              <div class="relative">
+                <select id="engineSelect" onchange="onEngineChanged(this.value)" class="w-full bg-[#17120F] text-[#F5EEE4] rounded-xl px-3.5 py-2.5 text-sm border border-[#49372C] focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none appearance-none cursor-pointer pr-10 font-medium">
+                  <!-- Populated via JS -->
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#B9A078]">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Language Selector -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#D4C5B3] mb-1.5">
+                Language & Accent
+              </label>
+              <div class="relative">
+                <select id="languageSelect" onchange="onLanguageChanged(this.value)" class="w-full bg-[#17120F] text-[#F5EEE4] rounded-xl px-3.5 py-2.5 text-sm border border-[#49372C] focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none appearance-none cursor-pointer pr-10 font-medium">
+                  <option value="all">All Languages</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#B9A078]">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speaker Voice Selection -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#D4C5B3] mb-1.5 flex items-center space-x-1">
+              <i data-lucide="mic" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+              <span>Speaker Voice Profile</span>
+            </label>
+            <div class="relative">
+              <select id="voiceSelect" class="w-full bg-[#17120F] text-[#F5EEE4] rounded-xl px-3.5 py-3 text-sm border border-[#49372C] focus:border-[#B9A078] focus:ring-2 focus:ring-[#B9A078]/20 focus:outline-none appearance-none cursor-pointer pr-10 font-medium">
+                <!-- Populated via JS -->
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#B9A078]">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speech Speed Control -->
+          <div class="bg-[#17120F] rounded-xl p-4 border border-[#49372C] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-[#D4C5B3] flex items-center space-x-1.5">
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#B9A078]"></i>
+                <span>Speech Cadence & Speed</span>
+              </span>
+              <div class="flex items-center space-x-2">
+                <span id="speedValueLabel" class="font-mono font-bold text-[#B9A078] bg-[#211914] px-2 py-0.5 rounded border border-[#B9A078]/30">1.00x</span>
+                <button onclick="resetSpeed()" class="text-[11px] text-[#D4C5B3] hover:text-[#B9A078] underline transition-colors">Reset</button>
+              </div>
+            </div>
+            <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.05" value="1.0" oninput="onSpeedInput(this.value)" class="w-full">
+            <div class="flex justify-between text-[10px] text-[#D4C5B3]/70 font-mono">
+              <span>0.5x (Slow)</span>
+              <span>1.0x (Normal)</span>
+              <span>1.5x (Fast)</span>
+              <span>2.0x (Double)</span>
+            </div>
+          </div>
+
+          <!-- Generate Speech Button -->
+          <button id="generateBtn" onclick="handleGenerateSpeech()" class="w-full py-4 px-6 rounded-xl font-bold font-display text-[#17120F] text-base tracking-wide flex items-center justify-center space-x-3 btn-brass-primary shadow-brass-btn cursor-pointer">
+            <i data-lucide="sparkles" class="w-5 h-5 text-[#17120F]"></i>
+            <span id="generateBtnText">Generate Speech Audio</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Engine Configuration Modal -->
+  <div id="engineModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl border-[#B9A078]/25 p-6 sm:p-7 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between pb-3 border-b border-[#49372C]/70">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#17120F] border border-[#B9A078]/25 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-5 h-5 text-[#B9A078]"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold font-display text-[#F5EEE4]">TTS Engines & Architecture</h3>
+            <p class="text-xs text-[#D4C5B3]">Multi-engine voice matrix with pluggable neural voice models.</p>
+          </div>
+        </div>
+        <button onclick="closeEngineModal()" class="p-1.5 rounded-lg bg-[#17120F] text-[#D4C5B3] hover:text-[#F5EEE4] border border-[#49372C]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="modalEnginesList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="bg-[#17120F] rounded-xl p-4 border border-[#49372C]">
+        <div class="flex items-center space-x-2 text-xs font-bold text-[#F5EEE4] mb-1">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[#B9A078]"></i>
+          <span>Extensible Engine Pipeline</span>
+        </div>
+        <p class="text-xs text-[#D4C5B3] leading-relaxed">
+          The backend service is structured with an extensible engine manager. Switch between studio-grade Edge Neural TTS, local models, or Windows SAPI5 seamlessly.
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeEngineModal()" class="px-5 py-2 rounded-xl bg-[#49372C] hover:bg-[#5C4638] text-xs font-semibold text-[#F5EEE4] border border-[#B9A078]/25">
+          Close Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-3 max-w-md w-full px-4 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-[#49372C]/60 py-8 text-center text-xs text-[#D4C5B3]">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 AI TTS Studio. Espresso Brown, Cream & Muted Brass Edition.</p>
+      <div class="flex items-center space-x-4 text-[#D4C5B3]">
+        <span>FastAPI Python Engine</span>
+        <span>•</span>
+        <span>Modular Voice Matrix</span>
+        <span>•</span>
+        <span class="text-[#B9A078] font-medium">Windows Compatible</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Studio Client Script -->
+  <script>
+    let appState = {
+      engines: [],
+      currentEngine: 'edge',
+      voices: [],
+      selectedLanguage: 'all',
+      selectedVoiceId: '',
+      speed: 1.0,
+      isGenerating: false,
+      currentAudio: null,
+      // Translation state
+      supportedLanguages: [],
+      sourceLanguage: 'en', // manual source language dropdown, default English
+      targetLanguage: 'gu'  // target language dropdown, default Gujarati
+    };
+
+    const PRESETS = {
+      narration: "Welcome to AI TTS Studio. Every voice synthesized here is rendered with natural human cadence, emotional depth, and studio-quality warmth.",
+      french: "Bonjour et bienvenue sur AI TTS Studio. Chaque voix est synthétisée avec une clarté exceptionnelle et un réalisme naturel.",
+      gujarati: "નમસ્કાર. AI TTS સ્ટુડિયોમાં આપનું સ્વાગત છે. શુદ્ધ ગુજરાતી ઉચ્ચારણ સાથે ઉચ્ચ ગુણવત્તાવાળો અવાજ હવે તમારા માટે ઉપલબ્ધ છે.",
+      hindi: "नमस्कार। AI TTS स्टूडियो में आपका हार्दिक स्वागत है। शुद्ध उच्चारण, स्वाभाविक ठहराव और स्पष्टता के साथ भारतीय भाषाओं के लिए विशेष रूप से प्रस्तुत।",
+      audiobook: "The golden sunset cast long, mocha-tinted shadows across the library floor. Deep in thought, she turned the fragile page, listening to the quiet rhythm of the evening breeze.",
+      commercial: "Elevate your audio productions. Experience unmatched clarity, fluid accents, and lightning-fast vocal delivery with AI TTS Studio."
+    };
+
+    function setPreset(key) {
+      document.getElementById('scriptInput').value = PRESETS[key] || '';
+      updateTextMetrics();
+
+      const srcSelect = document.getElementById('sourceLangSelect');
+      if (key === 'french' && srcSelect) {
+        srcSelect.value = 'fr';
+        onSourceLanguageChanged('fr');
+      } else if (key === 'gujarati' && srcSelect) {
+        srcSelect.value = 'gu';
+        onSourceLanguageChanged('gu');
+      } else if (key === 'hindi' && srcSelect) {
+        srcSelect.value = 'hi';
+        onSourceLanguageChanged('hi');
+      } else if ((key === 'narration' || key === 'audiobook' || key === 'commercial') && srcSelect) {
+        srcSelect.value = 'en';
+        onSourceLanguageChanged('en');
+      }
+    }
+
+    function clearText() {
+      document.getElementById('scriptInput').value = '';
+      updateTextMetrics();
+    }
+
+    async function pasteText() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          const area = document.getElementById('scriptInput');
+          area.value = (area.value ? area.value + ' ' + text : text).slice(0, 5000);
+          updateTextMetrics();
+        }
+      } catch (e) {
+        showToast('info', 'Clipboard Access', 'Use Ctrl+V to paste directly into the editor.');
+      }
+    }
+
+    function updateTextMetrics() {
+      const text = document.getElementById('scriptInput').value;
+      const charCount = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const estSec = words > 0 ? Math.max(1, Math.round((words / (150 * appState.speed)) * 60)) : 0;
+
+      document.getElementById('charCount').textContent = charCount.toLocaleString();
+      document.getElementById('wordCount').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      document.getElementById('estDuration').textContent = `Est. ${estSec}s audio`;
+    }
+
+    document.getElementById('scriptInput').addEventListener('input', updateTextMetrics);
+
+    function onSpeedInput(val) {
+      appState.speed = parseFloat(val);
+      document.getElementById('speedValueLabel').textContent = appState.speed.toFixed(2) + 'x';
+      updateTextMetrics();
+    }
+
+    function resetSpeed() {
+      document.getElementById('speedSlider').value = '1.0';
+      onSpeedInput('1.0');
+    }
+
+    // Modal Control
+    document.getElementById('engineModalBtn').addEventListener('click', openEngineModal);
+    function openEngineModal() {
+      renderModalEngines();
+      document.getElementById('engineModal').classList.remove('hidden');
+    }
+    function closeEngineModal() {
+      document.getElementById('engineModal').classList.add('hidden');
+    }
+
+    function renderModalEngines() {
+      const container = document.getElementById('modalEnginesList');
+      container.innerHTML = '';
+      appState.engines.forEach(eng => {
+        const isSelected = eng.id === appState.currentEngine;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl border transition-all cursor-pointer ${
+          isSelected
+            ? 'bg-[#49372C] border-[#B9A078] shadow-brass-glow'
+            : 'bg-[#17120F] border-[#49372C] hover:border-[#B9A078]/50 hover:bg-[#49372C]/40'
+        }`;
+        card.onclick = () => {
+          selectEngine(eng.id);
+          closeEngineModal();
+        };
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-sm font-bold text-[#F5EEE4] font-display">${eng.display_name}</span>
+              ${eng.is_default ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#B9A078]/15 text-[#D4C5B3] border border-[#B9A078]/30">Default</span>' : ''}
+              ${isSelected ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#B9A078]/25 text-[#B9A078] border border-[#B9A078]/50">Active</span>' : ''}
+            </div>
+            <div class="flex items-center space-x-1.5 text-xs font-medium">
+              ${eng.available
+                ? '<span class="text-emerald-400 flex items-center space-x-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Ready</span></span>'
+                : '<span class="text-[#B9A078] flex items-center space-x-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Needs Setup</span></span>'}
+            </div>
+          </div>
+          <p class="text-xs text-[#D4C5B3] mb-2 leading-relaxed">${eng.description}</p>
+          <div class="bg-[#17120F] rounded-lg p-2.5 text-xs font-mono border border-[#49372C] text-[#F5EEE4] flex items-start space-x-2">
+            <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#B9A078] flex-shrink-0 mt-0.5"></i>
+            <span class="break-all">${eng.status_message}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function selectEngine(engineId) {
+      appState.currentEngine = engineId;
+      document.getElementById('engineSelect').value = engineId;
+      const eng = appState.engines.find(e => e.id === engineId);
+      if (eng) {
+        document.getElementById('headerEngineName').textContent = eng.display_name.split('(')[0].trim();
+        const dot = document.getElementById('headerEngineDot');
+        if (eng.available) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[#B9A078]';
+        }
+      }
+      fetchVoices(engineId);
+    }
+
+    function onEngineChanged(engineId) {
+      selectEngine(engineId);
+    }
+
+    // Toast Notifications
+    function showToast(type, title, message) {
+      const container = document.getElementById('toastContainer');
+      const toastId = 'toast-' + Date.now();
+      const toast = document.createElement('div');
+
+      const isSuccess = type === 'success';
+      const isError = type === 'error';
+
+      toast.id = toastId;
+      toast.className = `pointer-events-auto rounded-xl p-4 shadow-2xl border backdrop-blur-lg flex items-start space-x-3.5 transition-all duration-300 ${
+        isSuccess
+          ? 'bg-[#211914]/95 border-emerald-500/40 text-emerald-100 shadow-emerald-950/40'
+          : isError
+          ? 'bg-[#211914]/95 border-red-500/50 text-red-100 shadow-red-950/50'
+          : 'bg-[#211914]/95 border-[#B9A078]/40 text-[#F5EEE4] shadow-black/60'
+      }`;
+
+      const iconName = isSuccess ? 'check-circle-2' : isError ? 'alert-circle' : 'info';
+      const iconColor = isSuccess ? 'text-emerald-400' : isError ? 'text-red-400' : 'text-[#B9A078]';
+
+      toast.innerHTML = `
+        <div class="flex-shrink-0 mt-0.5">
+          <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor}"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#F5EEE4]">${title}</h4>
+          <p class="text-xs text-[#D4C5B3] mt-0.5 leading-relaxed break-words font-medium">${message}</p>
+        </div>
+        <button onclick="document.getElementById('${toastId}').remove()" class="text-[#D4C5B3] hover:text-[#F5EEE4] p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        if (document.getElementById(toastId)) {
+          toast.remove();
+        }
+      }, 7000);
+    }
+
+    // Audio Player Logic
+    const audio = document.getElementById('audioElement');
+    const progressBar = document.getElementById('progressBar');
+    const volumeSlider = document.getElementById('volumeSlider');
+    let isPlaying = false;
+
+    // Build visualizer waveform bars
+    const waveContainer = document.getElementById('waveformVisualizer');
+    for (let i = 0; i < 32; i++) {
+      const bar = document.createElement('div');
+      bar.id = `bar-${i}`;
+      bar.className = 'w-1 rounded-full bg-[#49372C] transition-all duration-150';
+      bar.style.height = `${Math.max(4, (Math.sin(i * 0.4) + 1.2) * 10)}px`;
+      bar.style.animationDelay = `${(i % 8) * 0.15}s`;
+      waveContainer.appendChild(bar);
+    }
+
+    function togglePlay() {
+      if (!audio.src) return;
+      if (isPlaying) {
+        audio.pause();
+      } else {
+        audio.play().catch(e => console.error(e));
+      }
+    }
+
+    function restartAudio() {
+      if (!audio.src) return;
+      audio.currentTime = 0;
+      audio.play().catch(e => console.error(e));
+    }
+
+    audio.addEventListener('play', () => {
+      isPlaying = true;
+      document.getElementById('playPauseIcon').setAttribute('data-lucide', 'pause');
+      document.getElementById('playPauseBtn').title = 'Pause';
+      // Animate wave bars
+      for (let i = 0; i < 32; i++) {
+        const bar = document.getElementById(`bar-${i}`);
+        bar.classList.add('wave-bar-playing');
+      }
+      lucide.createIcons();
+    });
+
+    audio.addEventListener('pause', () => {
+      isPlaying = false;
+      document.getElementById('playPauseIcon').setAttribute('data-lucide', 'play');
+      document.getElementById('playPauseBtn').title = 'Play';
+      for (let i = 0; i < 32; i++) {
+        const bar = document.getElementById(`bar-${i}`);
+        bar.classList.remove('wave-bar-playing');
+      }
+      lucide.createIcons();
+    });
+
+    audio.addEventListener('ended', () => {
+      isPlaying = false;
+      document.getElementById('playPauseIcon').setAttribute('data-lucide', 'play');
+      progressBar.value = 0;
+      document.getElementById('elapsedTime').textContent = '0:00';
+      for (let i = 0; i < 32; i++) {
+        const bar = document.getElementById(`bar-${i}`);
+        bar.classList.remove('wave-bar-playing');
+        bar.className = 'w-1 rounded-full bg-[#49372C] transition-all duration-150';
+      }
+      lucide.createIcons();
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      const cur = audio.currentTime;
+      const dur = audio.duration;
+      progressBar.value = (cur / dur) * 100;
+      document.getElementById('elapsedTime').textContent = formatSeconds(cur);
+
+      // Color active bars
+      const activeCount = Math.floor((cur / dur) * 32);
+      for (let i = 0; i < 32; i++) {
+        const bar = document.getElementById(`bar-${i}`);
+        if (i <= activeCount) {
+          bar.className = 'w-1 rounded-full bg-[#B9A078] transition-all duration-150' + (isPlaying ? ' wave-bar-playing' : '');
+        } else {
+          bar.className = 'w-1 rounded-full bg-[#49372C] transition-all duration-150' + (isPlaying ? ' wave-bar-playing' : '');
+        }
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      document.getElementById('totalDuration').textContent = formatSeconds(audio.duration || 0);
+    });
+
+    progressBar.addEventListener('input', (e) => {
+      if (!audio.duration) return;
+      const targetSec = (parseFloat(e.target.value) / 100) * audio.duration;
+      audio.currentTime = targetSec;
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      audio.volume = val;
+      document.getElementById('volumePercent').textContent = Math.round(val * 100) + '%';
+      const icon = document.getElementById('volumeIcon');
+      if (val === 0) {
+        icon.setAttribute('data-lucide', 'volume-x');
+      } else if (val < 0.5) {
+        icon.setAttribute('data-lucide', 'volume-1');
+      } else {
+        icon.setAttribute('data-lucide', 'volume-2');
+      }
+      lucide.createIcons();
+    });
+
+    function toggleMute() {
+      if (audio.volume > 0) {
+        audio.volume = 0;
+        volumeSlider.value = 0;
+        document.getElementById('volumePercent').textContent = '0%';
+        document.getElementById('volumeIcon').setAttribute('data-lucide', 'volume-x');
+      } else {
+        audio.volume = 0.8;
+        volumeSlider.value = 0.8;
+        document.getElementById('volumePercent').textContent = '80%';
+        document.getElementById('volumeIcon').setAttribute('data-lucide', 'volume-2');
+      }
+      lucide.createIcons();
+    }
+
+    function formatSeconds(sec) {
+      if (isNaN(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Backend Communication
+    async function loadBackendStatus() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error('API returned status ' + res.status);
+        const data = await res.json();
+        appState.engines = data.engines || [];
+        appState.currentEngine = data.default_engine || 'edge';
+
+        const engSelect = document.getElementById('engineSelect');
+        engSelect.innerHTML = '';
+        appState.engines.forEach(eng => {
+          const opt = document.createElement('option');
+          opt.value = eng.id;
+          opt.textContent = `${eng.display_name} ${eng.available ? '✓' : '(Setup Req.)'}`;
+          engSelect.appendChild(opt);
+        });
+
+        selectEngine(appState.currentEngine);
+      } catch (err) {
+        console.warn("Backend status unavailable:", err);
+      }
+    }
+
+    async function fetchVoices(engineId) {
+      try {
+        document.getElementById('voicesCountBadge').textContent = 'Loading voices...';
+        const res = await fetch(`/api/voices?engine=${encodeURIComponent(engineId)}`);
+        if (!res.ok) throw new Error('Voices query failed');
+        const data = await res.json();
+        appState.voices = data.voices || [];
+
+        populateLanguages();
+        filterAndRenderVoices();
+      } catch (err) {
+        console.error("Voices fetch error:", err);
+        document.getElementById('voicesCountBadge').textContent = 'Failed to load voices';
+      }
+    }
+
+    function populateLanguages() {
+      const langMap = new Map();
+      appState.voices.forEach(v => {
+        if (!langMap.has(v.language)) {
+          langMap.set(v.language, v.language_name || v.language);
+        }
+      });
+
+      const langSelect = document.getElementById('languageSelect');
+      langSelect.innerHTML = '<option value="all">All Languages (' + langMap.size + ')</option>';
+      langMap.forEach((name, code) => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `${name} (${code})`;
+        langSelect.appendChild(opt);
+      });
+      langSelect.value = 'all';
+      appState.selectedLanguage = 'all';
+    }
+
+    function onLanguageChanged(lang) {
+      appState.selectedLanguage = lang;
+      filterAndRenderVoices();
+    }
+
+    function filterAndRenderVoices() {
+      const voiceSelect = document.getElementById('voiceSelect');
+      voiceSelect.innerHTML = '';
+
+      const filtered = appState.selectedLanguage === 'all'
+        ? appState.voices
+        : appState.voices.filter(v => v.language === appState.selectedLanguage);
+
+      document.getElementById('voicesCountBadge').textContent = `${filtered.length} Voices Available`;
+
+      filtered.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = `${v.name} • ${v.gender} • ${v.language}`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (filtered.length > 0) {
+        appState.selectedVoiceId = filtered[0].id;
+        voiceSelect.value = appState.selectedVoiceId;
+      }
+    }
+
+    // Multilingual Translation Logic
+    async function loadTranslationLanguages() {
+      try {
+        const res = await fetch('/api/languages');
+        if (!res.ok) throw new Error('Languages endpoint returned ' + res.status);
+        const data = await res.json();
+        appState.supportedLanguages = data.languages || [];
+
+        const srcSelect = document.getElementById('sourceLangSelect');
+        const tgtSelect = document.getElementById('targetLangSelect');
+
+        srcSelect.innerHTML = '';
+        tgtSelect.innerHTML = '';
+
+        // Populate manual source languages first
+        appState.supportedLanguages.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.code;
+          opt.textContent = `${l.name} (${l.code})`;
+          srcSelect.appendChild(opt);
+        });
+
+        // Add Auto Detect as an optional choice at the end (not the default!)
+        const autoOpt = document.createElement('option');
+        autoOpt.value = 'auto';
+        autoOpt.textContent = 'Auto Detect (auto)';
+        srcSelect.appendChild(autoOpt);
+
+        // Default manual source language: English ('en')
+        srcSelect.value = 'en';
+        appState.sourceLanguage = 'en';
+
+        // Populate target languages
+        appState.supportedLanguages.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.code;
+          opt.textContent = `${l.name} (${l.code})`;
+          tgtSelect.appendChild(opt);
+        });
+
+        // Default target language: Gujarati ('gu')
+        tgtSelect.value = 'gu';
+        appState.targetLanguage = 'gu';
+
+        updateTargetLangBadge();
+        checkLanguagePair();
+        lucide.createIcons();
+      } catch (err) {
+        console.warn('Translation languages load failed:', err);
+      }
+    }
+
+    function onSourceLanguageChanged(val) {
+      appState.sourceLanguage = val;
+      checkLanguagePair();
+    }
+
+    function onTargetLanguageChanged(val) {
+      appState.targetLanguage = val;
+      checkLanguagePair();
+      updateTargetLangBadge();
+      autoSelectVoiceForTarget(val);
+    }
+
+    function checkLanguagePair() {
+      const warning = document.getElementById('sameLangWarning');
+      const transBtn = document.getElementById('translateBtn');
+      const isSame = appState.sourceLanguage !== 'auto' && appState.sourceLanguage === appState.targetLanguage;
+      if (isSame) {
+        warning.classList.remove('hidden');
+        transBtn.disabled = true;
+        transBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        warning.classList.add('hidden');
+        transBtn.disabled = false;
+        transBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function updateTargetLangBadge() {
+      const langObj = appState.supportedLanguages.find(l => l.code === appState.targetLanguage);
+      const name = langObj ? langObj.name : appState.targetLanguage;
+      document.getElementById('targetLangBadge').textContent = `${name} Translation`;
+    }
+
+    function autoSelectVoiceForTarget(targetLangCode) {
+      const langObj = appState.supportedLanguages.find(l => l.code === targetLangCode);
+      if (!langObj) return;
+
+      const ttsLocale = langObj.tts_locale;
+      const defaultVoice = langObj.default_voice;
+
+      // Filter voice dropdown to target locale if available
+      if (ttsLocale) {
+        const langSelect = document.getElementById('languageSelect');
+        for (let i = 0; i < langSelect.options.length; i++) {
+          if (langSelect.options[i].value === ttsLocale) {
+            langSelect.value = ttsLocale;
+            onLanguageChanged(ttsLocale);
+            break;
+          }
+        }
+      }
+
+      // Select default voice for target language
+      if (defaultVoice) {
+        const voiceSelect = document.getElementById('voiceSelect');
+        for (let i = 0; i < voiceSelect.options.length; i++) {
+          if (voiceSelect.options[i].value === defaultVoice) {
+            voiceSelect.value = defaultVoice;
+            appState.selectedVoiceId = defaultVoice;
+            break;
+          }
+        }
+      }
+    }
+
+    async function handleTranslateText() {
+      const text = document.getElementById('scriptInput').value.trim();
+      if (!text) {
+        showToast('error', 'Original Script Is Empty', 'Please enter or paste the original text to translate.');
+        return;
+      }
+
+      if (appState.sourceLanguage !== 'auto' && appState.sourceLanguage === appState.targetLanguage) {
+        showToast('error', 'Invalid Language Pair', 'Source and target languages cannot be the same.');
+        return;
+      }
+
+      const transBtn = document.getElementById('translateBtn');
+      const transBtnText = document.getElementById('translateBtnText');
+
+      transBtn.disabled = true;
+      transBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      transBtnText.textContent = 'Translating Script via Neural Engine...';
+
+      try {
+        const response = await fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            source_lang: appState.sourceLanguage,
+            target_lang: appState.targetLanguage
+          })
+        });
+
+        const resData = await response.json();
+
+        if (!response.ok) {
+          throw new Error(resData?.detail || `Translation failed with status ${response.status}`);
+        }
+
+        if (resData.success && resData.data && resData.data.translated_text) {
+          const translated = resData.data.translated_text;
+          const transArea = document.getElementById('translatedScriptInput');
+          transArea.value = translated;
+          updateTranslatedMetrics();
+
+          // Automatically select matching voice for target language
+          autoSelectVoiceForTarget(appState.targetLanguage);
+
+          showToast('success', 'Translation Complete', `Translated into target language. Review or edit text below before generating speech.`);
+        } else {
+          throw new Error('Translation service returned an invalid response.');
+        }
+      } catch (err) {
+        console.error('Translation error:', err);
+        showToast('error', 'Translation Failed', err.message || 'Unable to translate script. Check connection or try another language pair.');
+      } finally {
+        transBtn.disabled = false;
+        transBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+        transBtnText.textContent = 'Translate Text';
+      }
+    }
+
+    function updateTranslatedMetrics() {
+      const text = document.getElementById('translatedScriptInput').value;
+      document.getElementById('transCharCount').textContent = text.length.toLocaleString();
+      updateGenerateButtonState();
+    }
+
+    document.getElementById('translatedScriptInput').addEventListener('input', updateTranslatedMetrics);
+
+    function copyTranslatedText() {
+      const text = document.getElementById('translatedScriptInput').value;
+      if (!text) {
+        showToast('info', 'Nothing to Copy', 'Translate text first before copying.');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('success', 'Copied', 'Translated text copied to clipboard.');
+      }).catch(() => {
+        showToast('info', 'Copy', 'Press Ctrl+C to copy selected text.');
+      });
+    }
+
+    function clearTranslatedText() {
+      document.getElementById('translatedScriptInput').value = '';
+      updateTranslatedMetrics();
+    }
+
+    function updateGenerateButtonState() {
+      const transText = document.getElementById('translatedScriptInput').value.trim();
+      const genBtn = document.getElementById('generateBtn');
+      const genBtnText = document.getElementById('generateBtnText');
+
+      if (transText.length > 0) {
+        genBtn.classList.remove('opacity-60');
+        genBtnText.textContent = 'Generate Speech Audio from Translation';
+      } else {
+        genBtn.classList.add('opacity-60');
+        genBtnText.textContent = 'Translate Script First to Generate Speech';
+      }
+    }
+
+    // Speech Generation — Uses Translated Script Strictly
+    async function handleGenerateSpeech() {
+      const translatedText = document.getElementById('translatedScriptInput').value.trim();
+      if (!translatedText) {
+        showToast('error', 'Translation Required', 'Please click "Translate Text" first to generate a translated script, or write into the translated script area.');
+        return;
+      }
+
+      const voiceId = document.getElementById('voiceSelect').value || appState.selectedVoiceId;
+      const engine = appState.currentEngine;
+      const speed = appState.speed;
+
+      const genBtn = document.getElementById('generateBtn');
+      const genBtnText = document.getElementById('generateBtnText');
+
+      genBtn.disabled = true;
+      genBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      genBtnText.textContent = 'Synthesizing Translated Audio...';
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: translatedText,
+            voice_id: voiceId,
+            speed: speed,
+            engine: engine
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.detail || 'Audio generation failed with HTTP ' + response.status);
+        }
+
+        if (data.success && data.audio_url) {
+          document.getElementById('emptyPlayerState').classList.add('hidden');
+          const activePlayer = document.getElementById('activePlayer');
+          activePlayer.classList.remove('hidden');
+
+          document.getElementById('playerFilename').textContent = data.filename;
+          document.getElementById('playerFormatBadge').textContent = (data.format || 'mp3').toUpperCase();
+          document.getElementById('playerMeta').textContent = `Voice: ${data.voice} • Speed: ${data.speed}x • Size: ${Math.round(data.file_size / 1024)} KB`;
+
+          const downloadBtn = document.getElementById('downloadBtn');
+          downloadBtn.href = data.audio_url;
+          downloadBtn.setAttribute('download', data.filename);
+
+          audio.src = data.audio_url;
+          audio.load();
+          audio.play().catch(e => console.log('Autoplay blocked:', e));
+
+          showToast('success', 'Audio Synthesized Successfully', `Generated audio from translated text with voice ${data.voice}.`);
+        } else {
+          throw new Error('Server response did not include a valid audio path.');
+        }
+      } catch (err) {
+        console.error('Synthesis error:', err);
+        showToast('error', 'Generation Error', err.message || 'Failed to synthesize audio.');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+        updateGenerateButtonState();
+      }
+    }
+
+    // Initialize
+    updateTextMetrics();
+    updateTranslatedMetrics();
+    loadBackendStatus();
+    loadTranslationLanguages();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
